@@ -291,9 +291,11 @@ async function loadAnalysisWorker(): Promise<void> {
   return loadWorker(analysis, 'Analysis', {
     postInit: async () => {
       const robloxStudioFlags = await robloxStudioFlagsPromise;
-      if (robloxStudioFlags) {
-        await sendToWorker(analysis, 'setFFlags', { serializedFlags: robloxStudioFlags });
-      }
+      const serializedFlags = [
+        'LuauExperimentalNilCoalescingSyntax=True',
+        ...(robloxStudioFlags ? [robloxStudioFlags] : []),
+      ].join('\n');
+      await sendToWorker(analysis, 'setFFlags', { serializedFlags });
 
       // Resolve lints promise
       const getLintsResponse = await sendToWorker(analysis, 'getLints', {});
@@ -342,9 +344,11 @@ async function loadExecutionWorker(): Promise<void> {
     checkTerminated: true,
     postInit: async () => {
       const robloxStudioFlags = await robloxStudioFlagsPromise;
-      if (robloxStudioFlags) {
-        await sendToWorker(execution, 'setFFlags', { serializedFlags: robloxStudioFlags });
-      }
+      const serializedFlags = [
+        'LuauExperimentalNilCoalescingSyntax=True',
+        ...(robloxStudioFlags ? [robloxStudioFlags] : []),
+      ].join('\n');
+      await sendToWorker(execution, 'setFFlags', { serializedFlags });
 
       const currentSettings = get(settings);
       await sendToWorker(execution, 'setMode', { mode: modeToNum(currentSettings.mode) });

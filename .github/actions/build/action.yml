@@ -10,18 +10,21 @@ runs:
         repository: emscripten-core/emsdk
         path: emsdk
 
-    - name: Get latest Luau release
-      id: luau-release
+    - name: Get Luau source revision
+      id: luau-source
       shell: bash
       run: |
-        # Fetch the latest release tag from luau-lang/luau
-        LATEST_TAG=$(curl -s https://api.github.com/repos/luau-lang/luau/releases/latest | jq -r '.tag_name')
-        echo "Latest Luau release: $LATEST_TAG"
-        echo "tag=$LATEST_TAG" >> "$GITHUB_OUTPUT"
+        LUAU_REPO="lucaskiforishin/luau"
+        LUAU_BRANCH="nil-coalescing"
 
-        # Fetch the commit hash for this tag
-        COMMIT_HASH=$(curl -s https://api.github.com/repos/luau-lang/luau/git/ref/tags/$LATEST_TAG | jq -r '.object.sha')
-        echo "Commit hash: $COMMIT_HASH"
+        COMMIT_HASH=$(git ls-remote "https://github.com/${LUAU_REPO}.git" "refs/heads/${LUAU_BRANCH}" | awk '{print $1}')
+
+        if [ -z "$COMMIT_HASH" ]; then
+          echo "Failed to find Luau branch ${LUAU_BRANCH}"
+          exit 1
+        fi
+
+        echo "Luau commit: $COMMIT_HASH"
         echo "commit=$COMMIT_HASH" >> "$GITHUB_OUTPUT"
 
     - name: Restore build cache
@@ -33,7 +36,7 @@ runs:
           wasm/luau
           public/wasm/luau.wasm
           src/lib/luau/luau-module.js
-        key: build-${{ runner.os }}-${{ hashFiles('wasm/src/**', 'wasm/CMakeLists.txt', 'wasm/build.sh') }}-luau-${{ steps.luau-release.outputs.commit }}
+        key: build-${{ runner.os }}-${{ hashFiles('wasm/src/**', 'wasm/CMakeLists.txt', 'wasm/build.sh') }}-luau-${{ steps.luau-source.outputs.commit }}
         restore-keys: |
           build-${{ runner.os }}-${{ hashFiles('wasm/src/**', 'wasm/CMakeLists.txt', 'wasm/build.sh') }}-luau-
           build-${{ runner.os }}-
@@ -45,16 +48,19 @@ runs:
         ./emsdk install latest
         ./emsdk activate latest
 
-    - name: Clone or update Luau
+    - name: Clone or update Luau fork
       shell: bash
       run: |
-        TAG=${{ steps.luau-release.outputs.tag }}
-        if [ ! -d "wasm/luau" ]; then
-          git clone --depth 1 --branch $TAG https://github.com/luau-lang/luau.git wasm/luau
+        REPO="https://github.com/lucaskiforishin/luau.git"
+        BRANCH="nil-coalescing"
+
+        if [ ! -d "wasm/luau/.git" ]; then
+          rm -rf wasm/luau
+          git clone --depth 1 --branch "$BRANCH" "$REPO" wasm/luau
         else
-          cd wasm/luau
-          git fetch origin $TAG
-          git diff --quiet HEAD FETCH_HEAD || git reset --hard FETCH_HEAD
+          git -C wasm/luau remote set-url origin "$REPO"
+          git -C wasm/luau fetch --depth 1 origin "$BRANCH"
+          git -C wasm/luau reset --hard FETCH_HEAD
         fi
 
     - name: Build WASM

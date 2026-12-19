@@ -23,8 +23,9 @@ fi
 # Check for Luau source
 LUAU_DIR="$SCRIPT_DIR/luau"
 if [ ! -d "$LUAU_DIR" ] || [ ! -f "$LUAU_DIR/CMakeLists.txt" ]; then
-    echo "Luau source not found. Cloning..."
-    git clone --depth 1 https://github.com/Roblox/luau.git "$LUAU_DIR"
+    echo "Luau source not found. Cloning nil-coalescing fork..."
+    git clone --depth 1 --branch nil-coalescing \
+        https://github.com/lucaskiforishin/luau.git "$LUAU_DIR"
 fi
 
 # Create build directory

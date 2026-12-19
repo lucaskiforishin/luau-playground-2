@@ -481,6 +481,10 @@
         {
           "match": "#|(?<!\\.)\\.{2}(?!\\.)",
           "name": "keyword.operator.other.luau"
+        },
+        {
+          "match": "\\?",
+          "name": "keyword.operator.other.luau"
         }
       ]
     },
