@@ -1,5 +1,7 @@
 import { writable } from 'svelte/store';
 
+import { getStorageKey } from '$lib/constants';
+
 export type ThemeMode = 'system' | 'light' | 'dark';
 
 export const themeMode = writable<ThemeMode>('system');
@@ -21,7 +23,7 @@ function applyTheme(mode: ThemeMode) {
 
 export function initTheme() {
   // Load saved preference
-  const saved = localStorage.getItem('theme') as ThemeMode | null;
+  const saved = localStorage.getItem(getStorageKey('theme')) as ThemeMode | null;
   if (saved && ['system', 'light', 'dark'].includes(saved)) {
     themeMode.set(saved);
   }
@@ -29,7 +31,7 @@ export function initTheme() {
   // Subscribe to changes
   themeMode.subscribe((mode) => {
     applyTheme(mode);
-    localStorage.setItem('theme', mode);
+    localStorage.setItem(getStorageKey('theme'), mode);
   });
 
   // Listen for system theme changes

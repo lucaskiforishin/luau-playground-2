@@ -12,17 +12,26 @@ export const defaultSettings: PlaygroundSettings = {
   compilerRemarks: false,
 };
 
+export function getStorageKey(key: string): string {
+  const appPath =
+    typeof window === 'undefined'
+      ? 'root'
+      : window.location.pathname.split('/').filter(Boolean)[0] ?? 'root';
+
+  return `luau-playground:${appPath}:${key}`;
+}
+
 // Key for localStorage persistence of settings
-export const STORAGE_KEY = 'luau-playground-settings';
+export const STORAGE_KEY = getStorageKey('settings');
 
 // Key for localStorage persistence of editor/files state
-export const PLAYGROUND_STORAGE_KEY = 'luau-playground-state';
+export const PLAYGROUND_STORAGE_KEY = getStorageKey('state');
 
 // Key for localStorage persistence of small UI state (panels, etc)
-export const UI_STORAGE_KEY = 'luau-playground-ui';
+export const UI_STORAGE_KEY = getStorageKey('ui');
 
 // Key for localStorage persistence of the editor keybindings preference
-export const KEYBINDINGS_STORAGE_KEY = 'luau-playground-keybindings';
+export const KEYBINDINGS_STORAGE_KEY = getStorageKey('keybindings');
 
 // Filename used when working with a single default file
 export const DEFAULT_FILENAME = 'main.luau';

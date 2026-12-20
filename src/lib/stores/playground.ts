@@ -20,13 +20,21 @@ interface PersistedPlaygroundState {
 }
 
 // Default initial code
-const defaultCode = `local config = {
-    enabled = false,
-}
+const defaultCode = `local a: number? = nil
+print(a ? 10)
 
-local enabled = config.enabled ? true
+local b: boolean? = false
+print(b ? true)
 
-print(enabled)
+local c: number? = nil
+c ?= 20
+c ?= 40
+print(c)
+
+local t = {}
+t["x"] ?= 30
+t["x"] ?= 60
+print(t.x)
 `;
 
 function loadFromStorage(): { files: Record<string, string>; activeFile: string } | null {
